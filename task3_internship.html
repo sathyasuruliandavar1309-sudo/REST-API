@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task 3 — Books REST API | Web Dev Internship</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131720;
+    --surface2: #1a2030;
+    --border: #232b3e;
+    --accent: #f5a623;
+    --accent2: #e85d75;
+    --accent3: #4ecdc4;
+    --text: #e8ecf4;
+    --muted: #7a85a0;
+    --code-bg: #0d1117;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRID BACKGROUND ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,166,35,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,166,35,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 52px;
+    animation: fadeDown .6s ease both;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(245,166,35,.1);
+    border: 1px solid rgba(245,166,35,.25);
+    padding: 5px 12px;
+    border-radius: 4px;
+    width: fit-content;
+  }
+  .eyebrow span { opacity: .6; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 520px;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--surface);
+  }
+  .pill.green { border-color: rgba(78,205,196,.35); color: var(--accent3); background: rgba(78,205,196,.06); }
+  .pill.red   { border-color: rgba(232,93,117,.35);  color: var(--accent2); background: rgba(232,93,117,.06); }
+  .pill.gold  { border-color: rgba(245,166,35,.35);  color: var(--accent);  background: rgba(245,166,35,.06); }
+
+  /* ─── SECTION LABELS ─── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: rgba(245,166,35,.3); transform: translateY(-2px); }
+
+  /* ─── OBJECTIVE CARD ─── */
+  .objective-card {
+    background: linear-gradient(135deg, rgba(245,166,35,.08), rgba(232,93,117,.06));
+    border-color: rgba(245,166,35,.2);
+    padding: 26px 28px;
+  }
+  .objective-card p {
+    font-size: 15px;
+    color: #c8d0e0;
+  }
+  .objective-card strong { color: var(--accent); }
+
+  /* ─── STEPS ─── */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color .2s, transform .2s;
+    animation: fadeUp .5s ease both;
+  }
+  .step:hover { border-color: rgba(78,205,196,.3); transform: translateY(-2px); }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(78,205,196,.12);
+    border: 1px solid rgba(78,205,196,.25);
+    color: var(--accent3);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-body { flex: 1; }
+  .step-body code {
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    color: var(--accent);
+    background: rgba(245,166,35,.1);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .step-body p { font-size: 13px; color: #b0bace; margin-top: 3px; }
+
+  /* ─── ENDPOINTS ─── */
+  .endpoints { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+  .endpoint {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 18px;
+    transition: border-color .2s, transform .2s;
+  }
+  .endpoint:hover { border-color: rgba(245,166,35,.25); transform: translateX(4px); }
+
+  .method {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    width: 56px;
+    text-align: center;
+    padding: 4px 0;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .GET    { background: rgba(78,205,196,.12); color: var(--accent3); border: 1px solid rgba(78,205,196,.25); }
+  .POST   { background: rgba(100,200,100,.1); color: #6ec46e;        border: 1px solid rgba(100,200,100,.25); }
+  .PUT    { background: rgba(245,166,35,.1);  color: var(--accent);  border: 1px solid rgba(245,166,35,.25); }
+  .DELETE { background: rgba(232,93,117,.1);  color: var(--accent2); border: 1px solid rgba(232,93,117,.25); }
+
+  .endpoint-path {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: #cdd5e5;
+    flex: 1;
+  }
+  .endpoint-desc { font-size: 12.5px; color: var(--muted); }
+
+  /* ─── INTERVIEW QS ─── */
+  .qa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 560px) { .qa-grid { grid-template-columns: 1fr; } }
+
+  .qa-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 16px;
+    display: flex;
+    gap: 10px;
+    transition: border-color .2s;
+  }
+  .qa-item:hover { border-color: rgba(232,93,117,.3); }
+  .qa-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    opacity: .7;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+  .qa-text { font-size: 13px; color: #b8c2d4; }
+
+  /* ─── CONCEPTS ─── */
+  .concepts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .concept-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--surface);
+    transition: all .2s;
+    cursor: default;
+  }
+  .concept-tag:hover {
+    background: rgba(245,166,35,.08);
+    border-color: rgba(245,166,35,.3);
+    color: var(--accent);
+  }
+
+  /* ─── TOOLS ROW ─── */
+  .tools-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .tool-card {
+    flex: 1;
+    min-width: 120px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    text-align: center;
+    transition: all .2s;
+  }
+  .tool-card:hover { border-color: rgba(78,205,196,.3); transform: translateY(-3px); }
+  .tool-icon { font-size: 22px; margin-bottom: 6px; }
+  .tool-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: #d4daea; }
+  .tool-free { font-size: 10.5px; color: var(--accent3); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+  /* ─── GUIDELINES ─── */
+  .guideline-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .g-item {
+    display: flex;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 18px;
+    align-items: flex-start;
+    transition: border-color .2s;
+  }
+  .g-item:hover { border-color: rgba(245,166,35,.2); }
+  .g-icon { font-size: 16px; flex-shrink: 0; padding-top: 1px; }
+  .g-title { font-size: 13px; font-weight: 600; color: #d4daea; margin-bottom: 2px; }
+  .g-desc { font-size: 12.5px; color: var(--muted); }
+
+  /* ─── OUTCOME BANNER ─── */
+  .outcome-banner {
+    background: linear-gradient(135deg, rgba(78,205,196,.1), rgba(245,166,35,.08));
+    border: 1px solid rgba(78,205,196,.2);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .outcome-icon { font-size: 26px; flex-shrink: 0; }
+  .outcome-text { font-size: 14px; color: #c0cce0; }
+  .outcome-text strong { color: var(--accent3); }
+
+  /* ─── SUBMIT CTA ─── */
+  .submit-cta {
+    background: var(--surface);
+    border: 1px solid rgba(245,166,35,.25);
+    border-radius: 12px;
+    padding: 28px 30px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .submit-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(245,166,35,.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .submit-cta h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .submit-cta p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    letter-spacing: .04em;
+    transition: opacity .2s, transform .2s;
+  }
+  .submit-btn:hover { opacity: .88; transform: translateY(-1px); }
+
+  .time-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .time-note span { color: var(--accent2); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step:nth-child(1) { animation-delay: .05s; }
+  .step:nth-child(2) { animation-delay: .10s; }
+  .step:nth-child(3) { animation-delay: .15s; }
+  .step:nth-child(4) { animation-delay: .20s; }
+  .step:nth-child(5) { animation-delay: .25s; }
+  .step:nth-child(6) { animation-delay: .30s; }
+  .step:nth-child(7) { animation-delay: .35s; }
+  .step:nth-child(8) { animation-delay: .40s; }
+  .step:nth-child(9) { animation-delay: .45s; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="eyebrow">
+      <span>◈</span> ElevateLabs · Web Development Internship
+    </div>
+    <h1>Task 3 — <em>Books</em><br>REST API</h1>
+    <p class="subtitle">Build CRUD endpoints for managing a book list using Node.js & Express — no database required.</p>
+    <div class="meta-row">
+      <span class="pill gold">Node.js + Express</span>
+      <span class="pill green">In-Memory Storage</span>
+      <span class="pill red">4 Endpoints</span>
+      <span class="pill">CRUD</span>
+    </div>
+  </header>
+
+  <!-- OBJECTIVE -->
+  <div class="section-label">Objective</div>
+  <div class="card objective-card">
+    <p>Build simple <strong>REST API endpoints</strong> for full CRUD operations on a list of books — no database needed. All data is stored <strong>in-memory</strong> as an array of <code style="font-family:'DM Mono',monospace;background:rgba(245,166,35,.12);padding:1px 6px;border-radius:3px;font-size:13px;color:#f5a623">{id, title, author}</code> objects.</p>
+  </div>
+
+  <!-- TOOLS -->
+  <div class="section-label">Tools</div>
+  <div class="tools-row">
+    <div class="tool-card">
+      <div class="tool-icon">⬡</div>
+      <div class="tool-name">Node.js</div>
+      <div class="tool-free">free · runtime</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">⚡</div>
+      <div class="tool-name">Express</div>
+      <div class="tool-free">free · framework</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">⬛</div>
+      <div class="tool-name">VS Code</div>
+      <div class="tool-free">free · editor</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">📮</div>
+      <div class="tool-name">Postman</div>
+      <div class="tool-free">free · testing</div>
+    </div>
+  </div>
+
+  <!-- STEP-BY-STEP -->
+  <div class="section-label">Mini Guide — Steps</div>
+  <div class="steps-grid">
+    <div class="step"><div class="step-num">01</div><div class="step-body"><strong>Init project</strong><p>Run <code>npm init</code> to scaffold your package.json</p></div></div>
+    <div class="step"><div class="step-num">02</div><div class="step-body"><strong>Install Express</strong><p>Run <code>npm install express</code></p></div></div>
+    <div class="step"><div class="step-num">03</div><div class="step-body"><strong>Basic server</strong><p>Setup Express server on <code>port 3000</code></p></div></div>
+    <div class="step"><div class="step-num">04</div><div class="step-body"><strong>Data store</strong><p>Create array of <code>{id, title, author}</code> objects</p></div></div>
+    <div class="step"><div class="step-num">05</div><div class="step-body"><strong>GET /books</strong><p>Return all books as JSON</p></div></div>
+    <div class="step"><div class="step-num">06</div><div class="step-body"><strong>POST /books</strong><p>Add a new book from request body</p></div></div>
+    <div class="step"><div class="step-num">07</div><div class="step-body"><strong>PUT /books/:id</strong><p>Update a book by its ID</p></div></div>
+    <div class="step"><div class="step-num">08</div><div class="step-body"><strong>DELETE /books/:id</strong><p>Remove a book by ID</p></div></div>
+    <div class="step"><div class="step-num">09</div><div class="step-body"><strong>Test endpoints</strong><p>Verify all routes using <code>Postman</code></p></div></div>
+  </div>
+
+  <!-- ENDPOINTS -->
+  <div class="section-label">API Endpoints</div>
+  <div class="endpoints">
+    <div class="endpoint">
+      <span class="method GET">GET</span>
+      <span class="endpoint-path">/books</span>
+      <span class="endpoint-desc">Return all books → 200 OK</span>
+    </div>
+    <div class="endpoint">
+      <span class="method POST">POST</span>
+      <span class="endpoint-path">/books</span>
+      <span class="endpoint-desc">Add new book from body → 201 Created</span>
+    </div>
+    <div class="endpoint">
+      <span class="method PUT">PUT</span>
+      <span class="endpoint-path">/books/:id</span>
+      <span class="endpoint-desc">Update book by ID → 200 OK</span>
+    </div>
+    <div class="endpoint">
+      <span class="method DELETE">DELETE</span>
+      <span class="endpoint-path">/books/:id</span>
+      <span class="endpoint-desc">Remove book by ID → 200 OK</span>
+    </div>
+  </div>
+
+  <!-- KEY CONCEPTS -->
+  <div class="section-label">Key Concepts</div>
+  <div class="concepts">
+    <span class="concept-tag">REST API</span>
+    <span class="concept-tag">Express.js</span>
+    <span class="concept-tag">HTTP Methods</span>
+    <span class="concept-tag">JSON Handling</span>
+    <span class="concept-tag">Middleware</span>
+    <span class="concept-tag">CRUD</span>
+    <span class="concept-tag">Routing</span>
+    <span class="concept-tag">Status Codes</span>
+    <span class="concept-tag">CORS</span>
+    <span class="concept-tag">req & res objects</span>
+  </div>
+
+  <!-- OUTCOME -->
+  <div class="section-label">Outcome</div>
+  <div class="outcome-banner">
+    <div class="outcome-icon">🎯</div>
+    <div class="outcome-text">You will understand <strong>REST API basics</strong>, Express routing, HTTP methods, and JSON handling — the foundation of every backend web service.</div>
+  </div>
+
+  <!-- INTERVIEW QS -->
+  <div class="section-label">Interview Questions</div>
+  <div class="qa-grid">
+    <div class="qa-item"><span class="qa-num">Q1</span><span class="qa-text">What is REST?</span></div>
+    <div class="qa-item"><span class="qa-num">Q2</span><span class="qa-text">What are HTTP methods and their use?</span></div>
+    <div class="qa-item"><span class="qa-num">Q3</span><span class="qa-text">How do you handle routes in Express?</span></div>
+    <div class="qa-item"><span class="qa-num">Q4</span><span class="qa-text">What is middleware in Express?</span></div>
+    <div class="qa-item"><span class="qa-num">Q5</span><span class="qa-text">How do you parse JSON in Express?</span></div>
+    <div class="qa-item"><span class="qa-num">Q6</span><span class="qa-text">What status codes do you use for CRUD?</span></div>
+    <div class="qa-item"><span class="qa-num">Q7</span><span class="qa-text">How would you handle errors in Express?</span></div>
+    <div class="qa-item"><span class="qa-num">Q8</span><span class="qa-text">What is CORS?</span></div>
+    <div class="qa-item"><span class="qa-num">Q9</span><span class="qa-text">Explain request and response objects in Express.</span></div>
+    <div class="qa-item"><span class="qa-num">Q10</span><span class="qa-text">How do you test API endpoints?</span></div>
+  </div>
+
+  <!-- GUIDELINES -->
+  <div class="section-label">Submission Guidelines</div>
+  <div class="guideline-list">
+    <div class="g-item"><div class="g-icon">⏰</div><div><div class="g-title">Time Window</div><div class="g-desc">Complete anytime between 10:00 AM – 10:00 PM. Submission closes at 10:00 PM sharp.</div></div></div>
+    <div class="g-item"><div class="g-icon">🔍</div><div><div class="g-title">Self-Research Allowed</div><div class="g-desc">Feel free to Google, explore docs, and refer to tutorials to understand concepts.</div></div></div>
+    <div class="g-item"><div class="g-icon">🛠</div><div><div class="g-title">Debug Yourself</div><div class="g-desc">Try resolving all errors independently — it builds real problem-solving skills.</div></div></div>
+    <div class="g-item"><div class="g-icon">💸</div><div><div class="g-title">No Paid Tools</div><div class="g-desc">Do not purchase any software. Use only free tools or find free alternatives.</div></div></div>
+    <div class="g-item"><div class="g-icon">📁</div><div><div class="g-title">GitHub Submission</div><div class="g-desc">Create a new repo. Include code, any screenshots, and a short README.md explaining what you built.</div></div></div>
+  </div>
+
+  <!-- SUBMIT CTA -->
+  <div class="submit-cta">
+    <h3>Ready to Submit? 🚀</h3>
+    <p>Paste your GitHub repo link in the submission form below.</p>
+    <a href="#" class="submit-btn">📤 Submit GitHub Repo</a>
+    <div class="time-note">Deadline: <span>10:00 PM</span> on the given day</div>
+  </div>
+
+</div>
+</body>
+</html>
